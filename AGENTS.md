@@ -71,6 +71,6 @@ Extraction is the one deliberate exception to fail-closed, and it has its own ru
 
 ## Commits and releases
 
-Use Conventional Commits. `commitlint.config.cjs` defines the policy: allowed types are `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `revert`, `style`, and `test`; types and scopes are lowercase, subjects are non-empty, start lower-case, and have no terminal period, headers are at most 72 characters, and a body must be preceded by a blank line. Nothing enforces this automatically — there is no hook, no CI job, and commitlint is not a dependency — so validate deliberately with `npx commitlint --from <base> --to HEAD`. In OMP, create body commits through `bun skill://commit/commit-helper.ts`.
+Use Conventional Commits. `commitlint.config.cjs` defines the policy. There is no hook or CI job for commitlint, so validate deliberately with `npx commitlint --from <base> --to HEAD`. In OMP, follow [commit-policy](skill://commit-policy) and use `personal_commit` to create commits.
 
 Only `v*` tag pushes trigger `.github/workflows/release.yml`. CI (`.github/workflows/ci.yml`) runs `npm test` and `npx tsc --noEmit` on Node 24 across Ubuntu, macOS, and Windows for every push and pull request. Do not infer branch, PR, changelog, or version-bump policy here.
