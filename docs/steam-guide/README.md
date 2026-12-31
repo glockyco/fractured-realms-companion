@@ -22,6 +22,7 @@ data spreadsheet. Post it from the game's Community Hub → Guides → Create.
 | `assets/fractured-realms-data-sheet-thumbnail.webp` | Hero image at the top of the guide body |
 | `assets/fractured-realms-banner-whats-inside.webp` | Header for the "What's in it" section |
 | `assets/fractured-realms-banner-open-the-sheet.webp` | Header for the "Get the sheet" section |
+| `steam-guides/fractured-realms.png` in the [compendiums.org repository](https://github.com/glockyco/compendiums.org) | "Like, Favorite, Share" banner at the end, rendered there with `bun run banners` |
 
 Numbers in the body are taken from the compiled model (`model.db`) and match the
 published sheet. Verify them against a refreshed model before republishing:
@@ -63,16 +64,18 @@ it differs per upload; the ids below are from the current published guide.
 [previewimg=46888912;sizeFull,floatLeft;fractured-realms-banner-whats-inside.jpg][/previewimg]
 
 [h1]What's in it[/h1]
-[b]44 tabs, ~9,100 rows[/b] — an Overview landing tab plus one tab per data table:
+[b]48 tabs, ~9,800 rows[/b], one tab per data table:
 
 [list]
-[*][b]548 items[/b] with values, types, and icons
-[*][b]412 skill actions[/b] with level reqs, XP, and tick intervals
+[*][b]597 items[/b] with values, types, and icons
+[*][b]433 skill actions[/b] with level reqs, XP, and tick intervals
 [*][b]48 enemies[/b] across [b]12 zones[/b], with full drop tables and chances
-[*][b]21 skills[/b] and the complete [b]1–99 XP table[/b] (~[b]14.9M XP[/b] per skill for level 99)
-[*][b]46 maps[/b], [b]61 tools[/b], [b]21 mastery seals[/b], [b]18 potions[/b], [b]113 achievements[/b]
-[*]The full [b]Prestige[/b] system — 14 prestige skills, per-rank XP thresholds, and every bonus
-[*]All [b]42 titles[/b] and how they're earned
+[*][b]23 skills[/b] and the complete [b]1–99 XP table[/b] (~[b]14.9M XP[/b] per skill for level 99)
+[*][b]47 maps[/b], [b]61 tools[/b], [b]23 mastery seals[/b], [b]18 potions[/b], [b]118 achievements[/b]
+[*][b]Necromancy[/b]: all 9 undead with their unlock levels and soul costs
+[*][b]Expeditions[/b]: voyages, crew, ship upgrades, and the shop
+[*]The full [b]Prestige[/b] system — 15 prestige skills, per-rank XP thresholds, and every bonus
+[*]All [b]50 titles[/b] and how they're earned
 [*]... and much, much more!
 [/list]
 
@@ -86,5 +89,5 @@ The [b]Overview[/b] tab has a table of contents and notes the game build the dat
 [h1]Corrections & requests[/h1]
 Spot an inaccuracy, or want a table that isn't there yet? Leave a comment.
 
-[b]If this sheet saves you time, a 👍 rating and a ⭐ favorite help other players find it. Thanks![/b]
+[previewimg=49705851;sizeFull,inline;fractured-realms-like-favorite-share.png][/previewimg]
 ```
