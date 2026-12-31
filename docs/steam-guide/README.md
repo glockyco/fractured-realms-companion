@@ -89,5 +89,7 @@ The [b]Overview[/b] tab has a table of contents and notes the game build the dat
 [h1]Corrections & requests[/h1]
 Spot an inaccuracy, or want a table that isn't there yet? Leave a comment.
 
+If you'd like to support the project, you can do so here: https://ko-fi.com/wowmuch
+
 [previewimg=49705851;sizeFull,inline;fractured-realms-like-favorite-share.png][/previewimg]
 ```
