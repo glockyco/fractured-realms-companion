@@ -21,6 +21,16 @@ export interface PrestigeData {
   skills: Record<string, PrestigeSkill>;
 }
 
+/** The Expeditions skill: voyages, the crew and ship that shorten them, and what their points buy. */
+export interface ExpeditionData {
+  routes: Array<Record<string, unknown>>;
+  crew: Array<Record<string, unknown>>;
+  /** Ship parts, each with its purchasable tiers. */
+  upgrades: Array<Record<string, unknown>>;
+  gear: Array<Record<string, unknown>>;
+  armourSets: Array<Record<string, unknown>>;
+}
+
 /** One registry the current game build did not yield, and why. */
 export interface ExtractionGap {
   readonly dataset: string;
@@ -64,6 +74,8 @@ export interface RawGameData {
   secretItems: string[];
   enemyAttacks: Record<string, unknown[]>;
   potions: Record<string, Record<string, unknown>>;
+  minions: Array<Record<string, unknown>>;
+  expeditions: ExpeditionData;
   /** Registries this build did not yield, sorted by dataset. Empty when complete. */
   unavailable: ExtractionGap[];
 }
@@ -284,8 +296,8 @@ function extractSupplyTiers(source: string): Record<string, unknown> {
 // nothing is inferred from ids.
 function extractTitles(source: string, skillList: readonly unknown[]): Array<Record<string, unknown>> {
   const skills = skillList.map((entry) => object(entry, 'titles'));
-  const masteryNames = object(evalLiteral(sliceEnclosing(source, anchor(source, 'woodcutting:"Grandmaster Woodcutter"', 'titles'), '{'), 'titles'), 'titles');
-  const prestigeConfig = object(evalLiteral(sliceEnclosing(source, anchor(source, 'woodcutting:{title:', 'titles'), '{'), 'titles'), 'titles');
+  const masteryNames = object(extract(source, '{woodcutting:"Grandmaster Woodcutter"', 'titles'), 'titles');
+  const prestigeConfig = object(extract(source, '{woodcutting:{title:', 'titles'), 'titles');
   const staticTitles = array(extract(source, '[{id:"seal_bearer",name:"Sealbearer"', 'titles'), 'titles').map((entry) => object(entry, 'titles'));
 
   const titles: Array<Record<string, unknown>> = [];
@@ -329,11 +341,11 @@ function prestigeBonuses(value: unknown, dataset: string): Array<[number, string
 // extra native (same-skill) and cross (related-skill) bonuses unlocked at
 // specific ranks.
 function extractPrestige(source: string): PrestigeData {
-  const config = object(evalLiteral(sliceEnclosing(source, anchor(source, 'woodcutting:{title:', 'prestige'), '{'), 'prestige'), 'prestige');
+  const config = object(extract(source, '{woodcutting:{title:', 'prestige'), 'prestige');
   const weights = array(extract(source, '[60,77,93,110,120,130,140,160,175,192]', 'prestige'), 'prestige').map((weight) => number(weight, 'prestige'));
   const rawTotals = object(extract(source, '{gathering:129e5,artisan:585e4,cooking:43e5}', 'prestige'), 'prestige');
   const skillCategory = object(extract(source, '{woodcutting:"gathering"', 'prestige'), 'prestige');
-  const rankLabels = array(extract(source, '["I","II","III"', 'prestige'), 'prestige').map((label) => string(label, 'prestige'));
+  const rankLabels = array(extract(source, '["I","II","III","IV","V"', 'prestige'), 'prestige').map((label) => string(label, 'prestige'));
   // The three rank constants are bare numbers with no content of their own; anchor
   // on the adjacent player-visible reward string and read them positionally.
   const constAt = anchor(source, '"Gold prestige badge on skill"', 'prestige');
@@ -491,6 +503,49 @@ function extractPotions(source: string): Record<string, Record<string, unknown>>
   return output;
 }
 
+// The undead a necromancer raises, in unlock order.
+function extractMinions(source: string): Array<Record<string, unknown>> {
+  const raw = object(extract(source, '{skeleton:{id:"skeleton",name:"Skeleton"', 'minions'), 'minions');
+  return Object.values(raw).map((value) => {
+    const entry = object(value, 'minions');
+    validateIdName(entry, 'minions');
+    for (const key of ['unlock', 'soulCost', 'dmgMult', 'toughness']) number(entry[key], 'minions');
+    string(entry.role, 'minions');
+    return entry;
+  });
+}
+
+function extractExpeditions(source: string): ExpeditionData {
+  const dataset = 'expeditions';
+  const list = (value: unknown): Array<Record<string, unknown>> => {
+    const entries = array(value, dataset).map((entry) => object(entry, dataset));
+    if (!entries.length) fail(dataset, 'expected at least one entry');
+    return entries;
+  };
+  const routes = [...list(extract(source, '[{id:"tidewater",name:"Tidewater Shallows"', dataset)), ...list(extract(source, '[{id:"ghostfleet",secret:', dataset))];
+  for (const route of routes) { validateIdName(route, dataset); for (const key of ['cost', 'ms', 'pts', 'xp']) number(route[key], dataset); }
+  const crew = list(extract(source, '[{name:"Salty Pete"', dataset));
+  for (const member of crew) { string(member.name, dataset); number(member.req, dataset); number(member.cost, dataset); number(object(member.fx, dataset).v, dataset); }
+  const upgrades = list(extract(source, '[{key:"sails",label:"Sails"', dataset));
+  for (const part of upgrades) { string(part.key, dataset); for (const tier of list(part.tiers)) { string(tier.name, dataset); number(tier.req, dataset); number(tier.cost, dataset); } }
+  // One entry names its affected gems through a constant declared just before the gear. Its
+  // minified name changes with every build, so read the name from the entry.
+  const gearAt = anchor(source, '[{id:"lumberjack_grip"', dataset);
+  const gearText = sliceLiteral(source, gearAt);
+  const gemName = /\bmatch:([A-Za-z_$][\w$]*)/.exec(gearText)?.[1];
+  const bindings: Record<string, unknown> = {};
+  if (gemName) {
+    const gemsAt = source.lastIndexOf('["sapphire",', gearAt);
+    if (gemsAt < 0 || !source.slice(0, gemsAt).endsWith(`${gemName}=`)) fail(dataset, 'could not resolve the gem list of the shop gear');
+    bindings[gemName] = evalLiteral(sliceLiteral(source, gemsAt), dataset);
+  }
+  const gear = list(evalLiteral(gearText, dataset, bindings));
+  for (const entry of gear) { validateIdName(entry, dataset); string(entry.skill, dataset); number(entry.req, dataset); number(entry.cost, dataset); }
+  const armourSets = list(extract(source, '[{id:"corsair",name:"Corsair Set"', dataset));
+  for (const set of armourSets) { validateIdName(set, dataset); number(set.req, dataset); for (const piece of list(set.pieces)) { string(piece.item, dataset); number(piece.cost, dataset); } }
+  return { routes, crew, upgrades, gear, armourSets };
+}
+
 function extractShop(source: string): { items: string[]; multiplier: number } {
   // Raw ingredient ids sold in the shop, spread into the buyable set.
   const rawAt = anchor(source, '["wild_berries","venison","woodland_seed"', 'shop');
@@ -591,8 +646,7 @@ export function extractRegistries(source: string, archiveFiles: readonly string[
   }, []);
 
   const bags = optional('bags', () => {
-    const bagAt = anchor(source, '"travellers_pouch",size:60', 'bags');
-    const list = array(evalLiteral(sliceEnclosing(source, bagAt, '['), 'bags'), 'bags');
+    const list = array(extract(source, '[{id:"travellers_pouch",size:60', 'bags'), 'bags');
     for (const entry of list) { const item = object(entry, 'bags'); string(item.id, 'bags'); number(item.size, 'bags'); number(item.cost, 'bags'); number(item.agilityReq, 'bags'); }
     return list;
   }, []);
@@ -677,12 +731,21 @@ export function extractRegistries(source: string, archiveFiles: readonly string[
   // with a failed multiplier would price every shop item at zero.
   const shop = optional('shop', () => extractShop(source), { items: [] as string[], multiplier: 0 });
   const equipment = optional('equipment', () => extractEquipment(source), {});
+  // The game leaves some armour sets out of its item catalog and only names them.
+  const itemNames = optional('itemNames', () => object(extract(source, '{witherwood_log:"Witherwood Log"', 'itemNames'), 'itemNames'), {});
+  for (const id of Object.keys(equipment)) {
+    const label = itemNames[id];
+    if (Object.hasOwn(items, id) || typeof label !== 'string') continue;
+    items[id] = { label, type: 'Armour', art: archive.has(`dist/art/icons/items/${id}.png`) };
+  }
   const weapons = optional('weapons', () => extractWeapons(source), {});
   const equipRequirements = optional('equipRequirements', () => extractEquipRequirements(source), {});
   const foodHeal = optional('foodHeal', () => extractFoodHeal(source), {});
   const secretItems = optional('secretItems', () => extractSecretItems(source), []);
   const enemyAttacks = optional('enemyAttacks', () => extractEnemyAttacks(source), {});
   const potions = optional('potions', () => extractPotions(source), {});
+  const minions = optional('minions', () => extractMinions(source), []);
+  const expeditions = optional<ExpeditionData>('expeditions', () => extractExpeditions(source), { routes: [], crew: [], upgrades: [], gear: [], armourSets: [] });
   const titles = optional('titles', () => extractTitles(source, skills), []);
   const prestige = optional<PrestigeData | null>('prestige', () => extractPrestige(source), null);
   return {
@@ -698,6 +761,8 @@ export function extractRegistries(source: string, archiveFiles: readonly string[
     secretItems,
     enemyAttacks,
     potions,
+    minions,
+    expeditions,
     // Sorted: serializeModel orders object keys but preserves array order, so this
     // sort is what keeps model.json byte-stable across runs.
     unavailable: unavailable.sort((a, b) => a.dataset.localeCompare(b.dataset)),

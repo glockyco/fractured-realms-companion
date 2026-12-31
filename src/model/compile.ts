@@ -1,4 +1,4 @@
-import type { ExtractionGap, PrestigeData, RawGameData } from '../extract/registries.ts';
+import type { ExpeditionData, ExtractionGap, PrestigeData, RawGameData } from '../extract/registries.ts';
 
 export type JsonRecord = Record<string, unknown>;
 
@@ -55,6 +55,8 @@ export interface GameModel {
   foodHeal: Record<string, number>;
   enemyAttacks: Record<string, unknown[]>;
   potions: Record<string, JsonRecord>;
+  minions: Array<Record<string, unknown>>;
+  expeditions: ExpeditionData;
   extraction: ExtractionReport;
 }
 
@@ -210,6 +212,8 @@ export function compileModel(raw: RawGameData, buildId: string): GameModel {
     foodHeal: raw.foodHeal,
     enemyAttacks: raw.enemyAttacks,
     potions: raw.potions,
+    minions: raw.minions,
+    expeditions: raw.expeditions,
   };
   return { ...compiled, extraction: { unavailable: raw.unavailable ?? [], integrity: integrityFindings(compiled) } };
 }

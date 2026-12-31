@@ -61,6 +61,8 @@ function rawData(shuffled = false): RawGameData {
     secretItems: ['dragonfang_greatblade'],
     enemyAttacks: { rat: [{ name: 'Gnaw', weight: 60, mult: 1, msg: 'gnaws', icon: '🐀' }] },
     potions: { weak_str_potion: { slot: 'damage', mult: 0.02, durMs: 120000, cdMs: 240000, family: 'strength' } },
+    minions: [{ id: 'skeleton', name: 'Skeleton', unlock: 1, soulCost: 30, dmgMult: 1, toughness: 2, role: 'damage' }],
+    expeditions: { routes: [], crew: [], upgrades: [], gear: [], armourSets: [] },
     unavailable: [],
   };
 }

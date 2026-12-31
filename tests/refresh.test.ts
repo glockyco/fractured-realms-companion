@@ -25,7 +25,7 @@ const DATA = {
   actionGates: {},
   skills: [{ id: 'archaeology', name: 'Archaeology', category: 'gathering' }],
   xp: Array.from({ length: 100 }, (_, level) => (level < 2 ? 0 : level * 100)),
-  tools: {}, mapsRegular: [], mapsDeep: [], chartSupplyTiers: {}, agilityCourses: [], bags: [], machines: [], boons: [], restorations: [], recipeMeals: [], seals: [], patterns: {}, grandReward: {}, buildings: [], buildingXp: {}, zones: [], digsites: [], achievements: [], offlineGold: {}, titles: [], prestige: { maxRank: 10, xpBonusPerRank: 0.01, speedBonusPerRank: 0.005, rankLabels: [], weights: [], categoryTotals: {}, skills: {} },
+  tools: {}, mapsRegular: [], mapsDeep: [], chartSupplyTiers: {}, agilityCourses: [], bags: [], machines: [], boons: [], restorations: [], recipeMeals: [], seals: [], patterns: {}, grandReward: {}, minions: [], expeditions: { routes: [], crew: [], upgrades: [], gear: [], armourSets: [] }, buildings: [], buildingXp: {}, zones: [], digsites: [], achievements: [], offlineGold: {}, titles: [], prestige: { maxRank: 10, xpBonusPerRank: 0.01, speedBonusPerRank: 0.005, rankLabels: [], weights: [], categoryTotals: {}, skills: {} },
   shopItems: [], shopPriceMultiplier: 2,
   stringsEn: { 'name.fossil_tracks': 'Fossil Tracks', 'itemdesc.ancient_spore': 'Ancient Spore' },
   equipment: {}, weapons: {}, equipRequirements: {}, foodHeal: {}, secretItems: [], enemyAttacks: {}, potions: {},

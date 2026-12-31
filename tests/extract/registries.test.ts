@@ -57,7 +57,7 @@ function fixture(): string {
   const seals = '[{id:"seal_woodcutting",skillId:"woodcutting",name:"Seal",buffs:[{type:"xp",skill:"woodcutting",value:.1}]}]';
   const zones = '[{id:"thornwood",name:"Thornwood Outskirts",levelReq:1,enemies:[{id:"cow",hp:3,drops:[{id:"bones",chance:1,qty:1}],tags:[Xy]}]}]';
   const achievements = '[{id:"secret_millionaire",name:"Millionaire",icon:"coin",category:"Secrets",secret:true,desc:"Have gold",check:()=>true}]';
-  const equipment = Array.from({ length: 100 }, (_, i) => `${i === 0 ? 'bronze_helm' : `helm_${i}`}:{slot:"helm",def:${i === 0 ? 5 : i + 1}}`).join(',');
+  const equipment = [...Array.from({ length: 100 }, (_, i) => `${i === 0 ? 'bronze_helm' : `helm_${i}`}:{slot:"helm",def:${i === 0 ? 5 : i + 1}}`), 'corsair_belt:{slot:"back",def:22}'].join(',');
   const weapons = ['fists:{type:"melee",attack:0,strength:0,speed:2400}', ...Array.from({ length: 12 }, (_, i) => `wpn_${i}:{type:"melee",attack:${i + 1},strength:${i},speed:2600}`)].join(',');
   const armourReq = ['bronze_helm:{skill:"defence",level:1}', ...Array.from({ length: 6 }, (_, i) => `helm_${i + 1}:{skill:"defence",level:${(i + 1) * 5}}`)].join(',');
   const weaponReq = ['bronze_dagger:{skill:"attack",level:1}', ...Array.from({ length: 6 }, (_, i) => `wpn_${i}:{skill:"attack",level:${(i + 1) * 5}}`)].join(',');
@@ -92,6 +92,12 @@ function fixture(): string {
     'const Xy="undead"; const ZONES=' + zones + ';',
     `const ACHIEVEMENTS=${achievements};`,
     `const EQUIPMENT={${equipment}};`,
+    'const NAMES={witherwood_log:"Witherwood Log",corsair_belt:"Corsair Sash"};',
+    'const ROUTES=[{id:"tidewater",name:"Tidewater Shallows",req:1,crew:0,cost:75,ms:18e4,pts:5,xp:2e3}],SECRET=[{id:"ghostfleet",secret:!0,name:"The Ghost Fleet",cost:4e4,ms:72e4,pts:300,xp:22e3}];',
+    'const CREW=[{name:"Salty Pete",role:"Deckhand",req:1,cost:1e3,fx:{k:"pts",v:5}}],PARTS=[{key:"sails",label:"Sails",fxk:"time",tiers:[{name:"Canvas Sails",cost:5e4,v:2,req:10}]}];',
+    'const $0=["sapphire","emerald","ruby","diamond","dragonstone","onyx"],GEAR=[{id:"lumberjack_grip",name:"Grip",skill:"woodcutting",req:70,cost:15e3},{id:"gem_chisel",name:"Chisel",skill:"crafting",req:90,cost:35e3,effect:{type:"save_input",match:$0,chance:.15}}];',
+    'const SETS=[{id:"corsair",name:"Corsair Set",req:85,pieces:[{item:"corsair_belt",cost:4e3}]}];',
+    'const MINIONS={skeleton:{id:"skeleton",name:"Skeleton",unlock:1,soulCost:30,dmgMult:1,toughness:2,role:"damage"},death_knight:{id:"death_knight",name:"Death Knight",unlock:80,soulCost:90,dmgMult:1.33,toughness:5,role:"elite",flags:{empower:!0}}};',
     `const WEAPONS={${weapons}};`,
     `const ARMOUR_REQ={${armourReq}};`,
     `const WEAPON_REQ={${weaponReq}};`,
@@ -130,8 +136,12 @@ test('evalLiteral accepts identifier bindings and normalizes values', () => {
 
 test('extracts every raw registry from a synthetic bundle', () => {
   const result = extractRegistries(fixture(), ['dist/art/icons/items/witherwood_log.png']);
-  assert.equal(Object.keys(result.items).length, 400);
+  assert.equal(Object.keys(result.items).length, 401);
   assert.equal(result.items.witherwood_log.art, true);
+  assert.deepEqual(result.items.corsair_belt, { label: 'Corsair Sash', type: 'Armour', art: false });
+  assert.deepEqual(result.expeditions.routes.map((route) => route.id), ['tidewater', 'ghostfleet']);
+  assert.deepEqual((result.expeditions.gear[1]!.effect as Record<string, unknown>).match, ['sapphire', 'emerald', 'ruby', 'diamond', 'dragonstone', 'onyx']);
+  assert.deepEqual(result.minions.map((minion) => [minion.id, minion.unlock]), [['skeleton', 1], ['death_knight', 80]]);
   assert.equal(result.actions.bounty[0] && (result.actions.bounty[0] as Record<string, unknown>).targetId, 'cow');
   assert.equal(result.actionGates.chop_witherwood && (result.actionGates.chop_witherwood as Record<string, unknown>).skillLevel, 2);
   assert.equal(result.tools.smithing[0] && (result.tools.smithing[0] as Record<string, unknown>).id, 'inscribed_hammer');
@@ -163,7 +173,7 @@ test('extracts every raw registry from a synthetic bundle', () => {
   assert.deepEqual(result.shopItems.slice(0, 2), ['vial', 'bow_string']);
   assert.equal(result.shopItems.includes('wild_berries'), true);
   assert.equal(result.shopPriceMultiplier, 2);
-  assert.equal(Object.keys(result.equipment).length, 100);
+  assert.equal(Object.keys(result.equipment).length, 101);
   assert.equal(result.equipment.bronze_helm.def, 5);
   assert.equal(Object.keys(result.weapons).length >= 10, true);
   assert.equal(result.weapons.fists.type, 'melee');
@@ -189,7 +199,7 @@ test('degrades one optional registry and keeps the rest', () => {
   assert.deepEqual(raw.unavailable.map((gap) => gap.dataset), ['potions']);
   assert.match(raw.unavailable[0].reason, /potions dataset/);
   assert.equal(Object.keys(raw.potions).length, 0);
-  assert.equal(Object.keys(raw.items).length, 400);
+  assert.equal(Object.keys(raw.items).length, 401);
   assert.equal(raw.prestige?.maxRank, 10);
   assert.equal(raw.titles.length, 22);
 });
@@ -250,6 +260,8 @@ test('real bundle registries extract completely and consistently', { skip: !proc
     mapsDeep: [result.mapsDeep.length, 1],
     machines: [result.machines.length, 1],
     boons: [result.boons.length, 1],
+    minions: [result.minions.length, 5],
+    expeditionRoutes: [result.expeditions.routes.length, 5],
     restorations: [result.restorations.length, 1],
     recipeMeals: [result.recipeMeals.length, 1],
     digsites: [result.digsites.length, 1],
