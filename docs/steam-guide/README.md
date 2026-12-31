@@ -86,10 +86,10 @@ it differs per upload; the ids below are from the current published guide.
 
 The [b]Overview[/b] tab has a table of contents and notes the game build the data was generated from.
 
-[h1]Corrections & requests[/h1]
+[h1]Feedback and support[/h1]
 Spot an inaccuracy, or want a table that isn't there yet? Leave a comment.
 
-If you'd like to support the project, you can do so here: https://ko-fi.com/wowmuch
+You can support the project on [url=https://ko-fi.com/wowmuch]Ko-fi[/url] if you'd like to. My [url=https://compendiums.org]compendiums for other games[/url] might interest you too.
 
 [previewimg=49705851;sizeFull,inline;fractured-realms-like-favorite-share.png][/previewimg]
 ```
