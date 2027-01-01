@@ -4,6 +4,8 @@ This repository contains a Node/TypeScript CLI, an injected Electron host and ga
 
 This repository has no `docs/plans/` directory and no plan lifecycle of its own.
 
+After a game update, follow the [game-update skill](.agents/skills/game-update/SKILL.md).
+
 ## Commands
 
 Use Node 24 for development, matching CI, and start with `npm ci`.
