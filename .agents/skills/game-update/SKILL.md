@@ -52,6 +52,8 @@ The anchors in `src/extract/registries.ts` find the data in the game's code. The
 
 If patching refuses the new build, repair the anchor that the error names in `src/patch/fracturedAdapter.ts`. Never go around a refusal.
 
+Before you repair an anchor of the entry file, find out how the game stores its saves. The companion runs the game in the browser, so the saves have to work there too. Since version 0.4.0 the game keeps them in files and reads them through `electronAPI.saves`. The companion doesn't offer that yet, so patching refuses this version at the anchor `save-game`. A patch that only skips the anchor would start the game without the player's saves.
+
 ### Look for new things
 
 - `refresh` reports only missing data that it already knows. Look in the patch notes and in the game's code for new skills, currencies, shops and kinds of items. Version 0.4.0 added Necromancy and Expeditions, and both needed new tables.

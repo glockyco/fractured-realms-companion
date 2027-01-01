@@ -2,6 +2,8 @@
 
 Fractured Realms Companion adds a local item wiki and action planner to [Fractured Realms](https://store.steampowered.com/app/3789070/Fractured_Realms/). This unofficial tool is for Steam installations on Windows and Linux, or Steam inside CrossOver on macOS.
 
+The companion doesn't work with game version 0.4.0 yet. The game now stores its saves in another way, so `refresh` stops and leaves the game unchanged.
+
 Search item sources and uses, plan crafting dependencies against your live inventory, and run the next available game action. You can interrupt execution, and steps that need a purchase or another manual action stay visible.
 
 [Download a standalone release](https://github.com/glockyco/fractured-realms-companion/releases/latest).
