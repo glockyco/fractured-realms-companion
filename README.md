@@ -1,120 +1,80 @@
 # Fractured Realms Companion
 
-Fractured Realms Companion adds a local item wiki and action planner to [Fractured Realms](https://store.steampowered.com/app/3789070/Fractured_Realms/). This unofficial tool is for Steam installations on Windows and Linux, or Steam inside CrossOver on macOS.
+An item wiki and a planner inside [Fractured Realms](https://store.steampowered.com/app/3789070/Fractured_Realms/). You can look up where an item comes from and what it is used for. You can also choose an item that you want, and the planner works through the steps to make it.
 
-The companion doesn't work with game version 0.4.0 yet. The game now stores its saves in another way, so `refresh` stops and leaves the game unchanged.
+> [!WARNING]
+> The companion doesn't work with version 0.4.0 of the game yet, because the game now stores its saves in another way. `refresh` stops with an error and leaves the game as it is.
 
-Search item sources and uses, plan crafting dependencies against your live inventory, and run the next available game action. You can interrupt execution, and steps that need a purchase or another manual action stay visible.
+If you only want to look something up, open the [data sheet](https://docs.google.com/spreadsheets/d/1RAVsFOqD-AWepQ2OcxjFDorwoZhYaJjewJMx5S_pbjU/edit?usp=sharing). It lists the items, actions, enemies and drops of version 0.4.0.
 
-[Download a standalone release](https://github.com/glockyco/fractured-realms-companion/releases/latest).
+[Download](https://github.com/glockyco/fractured-realms-companion/releases/latest) · [Data sheet](https://docs.google.com/spreadsheets/d/1RAVsFOqD-AWepQ2OcxjFDorwoZhYaJjewJMx5S_pbjU/edit?usp=sharing) · [Support on Ko-fi](https://ko-fi.com/wowmuch)
 
-![Action planner with running targets and queued dependency steps](docs/screenshots/action-planner.webp)
+![The plan for a Mithril Dagger, with Copper Vein running and the steps after it](docs/screenshots/action-planner.webp)
 
-The planner shows action progress, dependencies, and steps that need your attention.
+## What you can do with it
 
-## Install and start
+Search for an item to see its sources, uses and value. On the Skills tab, you can compare the actions of a skill with their levels, times and drops.
 
-Install Fractured Realms through Steam first. Download the binary for your platform and `SHA256SUMS` from the release page. Standalone binaries include their runtime and do not need Node.js or Bun.
+![The page of the Adamant Bar with its source and the items it is used for](docs/screenshots/item-wiki.webp)
 
-Verify the downloaded binary against its entry in `SHA256SUMS`. On Linux or macOS, give it executable permission. Rename it to `fractured-companion` (`fractured-companion.exe` on Windows) and put it on your `PATH` to use the commands below. Alternatively, replace `fractured-companion` with the downloaded binary's full path.
+Add an item to the plan to see all steps that it needs. The plan counts what you already have. When you start it, the companion runs the actions one after the other. You have to do some steps yourself, such as buying an unlock in the shop. The plan shows these, and continues with other steps if it can. You can stop it at any time.
 
-The macOS binaries are unsigned. If macOS blocks one, use System Settings, Privacy & Security, Open Anyway for that binary. Do not disable Gatekeeper globally.
+Starting an action ends a fight that is running. The times and the numbers for rare drops are estimates.
 
-```sh
-fractured-companion doctor --json
-fractured-companion refresh
-fractured-companion doctor
-fractured-companion launch
-```
+## Install
 
-The first diagnostic is read-only and can report missing companion state before your first refresh. `refresh` extracts game data and patches the installed game archive. Continue to `launch` only after `doctor` reports no blocking failures. A warning is not blocking, but missing game data can affect plans.
+The companion works with the Steam version of the game on Windows and Linux, and with Steam in CrossOver on a Mac.
 
-`launch` starts the refreshed game and opens the companion in your browser. It does not refresh or patch the game itself.
+1. Download the file for your system from the [latest release](https://github.com/glockyco/fractured-realms-companion/releases/latest).
+2. Rename it to `fractured-companion`, or to `fractured-companion.exe` on Windows. On Linux and Mac, make it executable with `chmod +x fractured-companion`.
+3. Close the game and open a terminal in the folder with the file.
+4. Run these commands. On Windows, write `.\fractured-companion` instead of `./fractured-companion`:
 
-## Steam discovery
+   ```sh
+   ./fractured-companion refresh
+   ./fractured-companion doctor
+   ./fractured-companion launch
+   ```
 
-The companion searches Steam installations and their library folders. Linux launch support needs the `steam` command or a detected Flatpak Steam installation. macOS support targets CrossOver, not a native macOS game installation, and expects CrossOver in its standard Applications location.
+`refresh` reads the data of your game and adds the companion to it. `doctor` checks the result. Start the game only if no line says `FAIL`. `launch` starts the game and opens it with the companion in your browser. What you do there isn't written to the save of the normal game window.
 
-If discovery does not find your installation, select the Steam root or CrossOver bottle explicitly:
+If a Mac blocks the file, open System Settings, then Privacy & Security, and choose Open Anyway. The release also has the file `SHA256SUMS`, so you can check your download.
 
-```sh
-fractured-companion doctor --steam-root "/path/to/Steam" --json
-fractured-companion launch --bottle MySteam --no-open
-```
+### After a game update
 
-See [the discovery implementation](src/platform/steam.ts) for searched locations and bottle defaults. Run `fractured-companion --help` for CLI options. Command-specific flags must follow their command.
+Close the game and run the same three commands again. If the game is still open with the companion, `./fractured-companion relaunch` closes it, runs `refresh` and starts it again.
 
-## Find items and run a plan
+### Remove the companion
 
-In the companion, search for an item to inspect sources, uses, stats, and requirements. The skill view compares actions and their inputs, outputs, tools, and timing.
-
-Add a target to the planner and review the dependency timeline before starting execution. The executor chooses the highest-priority action that can run now. Manual steps do not stop independent work. Use the stop controls to interrupt it.
-
-Rare-drop counts and completion times are estimates. Required shop unlocks need your intervention. Starting a planned action stops active combat, and game checks can refuse an action or block it when inventory space is unavailable.
-
-## Update or remove the patch
-
-After a Steam game update, close the game and run:
+Close the game and run this. It puts the original file of the game back:
 
 ```sh
-fractured-companion refresh
-fractured-companion doctor
-fractured-companion launch
+./fractured-companion restore
 ```
 
-To update an already-running companion session, use `fractured-companion relaunch`. It requests shutdown from the project-owned companion, refreshes, and launches again. If shutdown fails, close the game manually before retrying.
+If Steam has updated the game since your last `refresh`, `restore` stops with an error. Then use "Verify integrity of game files" in Steam instead.
 
-To remove the patch:
+## If something doesn't work
+
+If the companion doesn't find your game, tell it where Steam is. On a Mac, name the CrossOver bottle if it isn't called `Steam`:
 
 ```sh
-fractured-companion restore
+./fractured-companion doctor --steam-root "/path/to/Steam"
+./fractured-companion doctor --bottle MyBottle
 ```
 
-Patching and restoration verify archive fingerprints, patch ownership, Steam build metadata, and the original backup. If a check refuses an unknown build or foreign patch, do not bypass it. If a separate tool previously patched the archive, restore it with that tool first.
+Use the same option with the other commands. CrossOver has to be in the Applications folder. On Linux, the companion starts the game with the command `steam` or with Steam from Flatpak.
 
-## What it changes
+`refresh` stops if it doesn't find the code of the game that it has to change. This can happen after a game update or when another tool has changed the game. Undo the other tool's changes first. If that isn't the cause, [open an issue](https://github.com/glockyco/fractured-realms-companion/issues) with the message you got.
 
-`refresh` patches the game's Electron ASAR archive and keeps a verified original backup. It writes extracted game data, the overlay pack, and patch metadata outside the game installation. [State-path selection](src/platform/state.ts) defines where these files live. `restore` uses the verified backup rather than downloading game files.
+## What it changes on your computer
 
-The companion serves its browser UI on loopback only. Direct execution uses live game controls rather than bypassing game requirements. Game updates can make extraction incomplete or make patching unsafe. Read diagnostic warnings before relying on a plan.
+`refresh` changes one file of the game, `resources/app.asar`, and keeps a copy of the original. The copy and the data of the companion are in `%LOCALAPPDATA%\fractured-realms-companion` on Windows and in `~/.local/state/fractured-realms-companion` on Linux and Mac. Only your own computer can open the companion in the browser.
 
-To extract data without patching the game, then inspect it:
+## Work on the code
 
-```sh
-fractured-companion refresh --no-patch
-fractured-companion model info
-fractured-companion model sql "SELECT id, level_req FROM actions WHERE skill_id='woodcutting' ORDER BY level_req LIMIT 3"
-```
-
-The JSON model is canonical. The SQLite projection and SQL command require an available built-in SQLite driver. `model info` reports paths and extraction gaps.
-
-### Publish a data spreadsheet
-
-The optional publisher sends the compiled SQLite model to Google Sheets. It requires a built-in SQLite driver even for a dry run:
-
-```sh
-npm run export-sheets -- --dry-run
-```
-
-To publish, enable the Google Sheets API, create a service-account JSON key, and share a spreadsheet with that account as Editor. Set `FRACTURED_SHEETS_CREDENTIALS` to the key's path and `FRACTURED_SHEETS_SPREADSHEET_ID` to the spreadsheet ID before running `npm run export-sheets`. The publisher remembers the spreadsheet ID for later runs. See [the publisher](scripts/export-sheets.mjs) for configuration and credential lookup.
-
-Publishing clears and rewrites model tabs and deletes tabs not present in the model, except when deletion would empty the workbook. Keep analysis in a separate spreadsheet. Check the final summary for failed writes.
-
-## Development and further reading
-
-Use the Node.js version in [CI](.github/workflows/ci.yml):
-
-```sh
-npm ci
-npm test
-npm run build
-npx tsc --noEmit
-```
-
-Read [AGENTS.md](AGENTS.md) for architecture, scoped tests, generated-file rules, and live-game safety boundaries. [PRODUCT.md](PRODUCT.md) describes the product scope, and [DESIGN.md](DESIGN.md) covers the overlay UI. [The Steam guide source](docs/steam-guide/README.md) contains the public spreadsheet guide.
-
-Live validation is separate from the ordinary checks. It patches and drives a real installation. Read the safety instructions in AGENTS.md and take a save backup before running it. Screenshot tooling also drives the game and overwrites committed images. Release targets and publishing behavior live in [the release workflow](.github/workflows/release.yml).
+[CONTRIBUTING.md](CONTRIBUTING.md) explains how to build and test the companion and how to read the game's data with it.
 
 ## License
 
-[MIT](LICENSE).
+The code is under the [MIT License](LICENSE). This is a fan project and isn't affiliated with the makers of Fractured Realms.

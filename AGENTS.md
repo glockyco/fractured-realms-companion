@@ -1,6 +1,6 @@
 # Purpose
 
-This repository contains a Node/TypeScript CLI, an injected Electron host and game adapter, and a Shadow DOM companion overlay. Read [README.md](README.md) for player installation and operations, [PRODUCT.md](PRODUCT.md) for product intent, and [DESIGN.md](DESIGN.md) for UI rules. `.impeccable/design.json` carries the active overlay constraints (WCAG 2.2 AA, Shadow DOM, zero dependencies, no gradients, no glass, no custom scrollbars, no decorative motion, no native queued-action integration); it is tracked, so read it before changing the overlay.
+This repository contains a Node/TypeScript CLI, an injected Electron host and game adapter, and a Shadow DOM companion overlay. Read [README.md](README.md) for player installation and operations, [CONTRIBUTING.md](CONTRIBUTING.md) for the data commands and the data sheet, [PRODUCT.md](PRODUCT.md) for product intent, and [DESIGN.md](DESIGN.md) for UI rules. `.impeccable/design.json` carries the active overlay constraints (WCAG 2.2 AA, Shadow DOM, zero dependencies, no gradients, no glass, no custom scrollbars, no decorative motion, no native queued-action integration); it is tracked, so read it before changing the overlay.
 
 This repository has no `docs/plans/` directory and no plan lifecycle of its own.
 
@@ -36,7 +36,7 @@ Playwright is a devDependency, but `npm ci` does not install its browser. The li
 
 Use the running game or a recording of the same build for claims about game behavior. Use the compiled model or pristine renderer bundle to answer read-only questions about game data.
 
-1. If the install, Steam build, archive, or pack is unknown, run `node dist/cli.js doctor --json` after building. See [Steam discovery](README.md#steam-discovery) for default roots. `src/platform/steam.ts` and `src/platform/state.ts` own discovery. The archive is `<installDir>/resources/app.asar`.
+1. If the install, Steam build, archive, or pack is unknown, run `node dist/cli.js doctor --json` after building. See [Find the Steam installation](CONTRIBUTING.md#find-the-steam-installation) for default roots. `src/platform/steam.ts` and `src/platform/state.ts` own discovery. The archive is `<installDir>/resources/app.asar`.
 2. Read `<stateDir>/pack/data/model.json` or its SQLite projection at `<stateDir>/model.db`. Use `node dist/cli.js model info` or `node dist/cli.js model sql "SELECT ..."` for read-only queries. A running companion already serves the model without a token at <http://127.0.0.1:48766/companion/data/model.json>.
 3. If the model lacks the data, follow `refreshCompanion` in `src/refresh.ts` to select the pristine archive or verified immutable backup. Find the sole `dist/assets/index-*.js` bundle with `listFiles` and read it with `extractFile` from `src/lib/asar.ts`. Use the extraction anchors in `src/extract/registries.ts` and normalization in `src/model/compile.ts`.
 
@@ -57,7 +57,7 @@ Say whether a data claim comes from the model or the renderer bundle. IDs and ti
 Run local builds, source tests, and read-only inspections without asking. A data-only question does not authorize launching or patching the game.
 
 - Use `refresh --no-patch` to regenerate the pack and, with SQLite available, `model.db` from the pristine archive or its verified immutable backup. It writes only the state directory and does not require save backup or live validation.
-- `export-sheets --dry-run` needs `model.db` and a SQLite driver. Ask before publishing with `npm run export-sheets`, because it rewrites the canonical shared spreadsheet and prunes obsolete model tabs. See [Publish a data spreadsheet](README.md#publish-a-data-spreadsheet). A successful publish from environment variables also records the spreadsheet ID under `~/.config/fractured-realms-companion/`. Publishing does not patch the archive or require save backup or live validation.
+- `export-sheets --dry-run` needs `model.db` and a SQLite driver. Ask before publishing with `npm run export-sheets`, because it rewrites the canonical shared spreadsheet and prunes obsolete model tabs. See [Publish the data sheet](CONTRIBUTING.md#publish-the-data-sheet). A successful publish from environment variables also records the spreadsheet ID under `~/.config/fractured-realms-companion/`. Publishing does not patch the archive or require save backup or live validation.
 - Run patching `refresh`, `restore`, `launch`, and `relaunch` only when explicitly authorized. They mutate the installed archive or drive the live game.
 - Ask before `npm run validate:live` or `npm run screenshots` because they drive the live game. Live validation patches unless given `--no-refresh` and also accepts `--keep-open`, `--skip-backup-check`, and `--fresh`. Run `npm run backup-saves` first. The validator checks for a backup manifest newer than 24 hours but does not take a backup. Screenshots require an already refreshed game and replace `docs/screenshots/*.webp`. The `--export-save` mode replaces `docs/screenshots/fixture-save.json`.
 

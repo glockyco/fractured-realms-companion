@@ -81,7 +81,7 @@ An update of the maintainer's own game needs no card beyond the yes to patching.
 
 | What | When it has to follow | How |
 | --- | --- | --- |
-| Data sheet | After every new build, because its Overview tab names the build | `npm run export-sheets`, see [the README](../../../README.md#publish-a-data-spreadsheet) |
+| Data sheet | After every new build, because its Overview tab names the build | `npm run export-sheets`, see [CONTRIBUTING.md](../../../CONTRIBUTING.md#publish-the-data-sheet) |
 | Steam guide | When a number in its text changed, such as the items, tabs or rows | Correct [the source](../../../docs/steam-guide/README.md) and the guide on Steam together, after the sheet |
 | Release | When `src/`, `runtime/` or `overlay/` changed, because players need the new program to get the repair | A `v*` tag, see [Commits and releases](../../../AGENTS.md#commits-and-releases) |
 
